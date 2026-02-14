@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Valentine's Day 💕</title>
+
+  <!-- Google Fonts: display font + body font -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES (variabel warna & ukuran utama)
+       Mudah diedit: cukup ubah nilai di sini untuk ganti tema
+    ============================================================ */
+    :root {
+      --pink-deep:   #d63a6e;   /* merah muda tua – aksen utama     */
+      --pink-mid:    #f06292;   /* pink cerah – tombol, highlight    */
+      --pink-light:  #f8bbd9;   /* pink muda – border, bg card       */
+      --pink-pale:   #fce4ec;   /* pink pucat – latar belakang       */
+      --blush:       #fff0f3;   /* hampir putih – card background     */
+      --white:       #ffffff;
+      --text-dark:   #3b0a20;   /* teks utama                        */
+      --text-soft:   #8d3352;   /* teks sekunder                     */
+
+      --radius-card: 28px;
+      --shadow-card: 0 12px 48px rgba(214,58,110,.18), 0 2px 8px rgba(214,58,110,.1);
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--pink-pale);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ============================================================
+       ANIMATED MESH BACKGROUND
+       Gradien radial yang bergerak pelan – memberi kesan hidup
+    ============================================================ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 15%  10%, rgba(240,98,146,.20) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 85%  85%, rgba(214,58,110,.15) 0%, transparent 60%),
+        radial-gradient(ellipse 80% 40% at 50%  50%, rgba(255,240,243,.55) 0%, transparent 70%);
+      animation: bgPulse 8s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes bgPulse {
+      from { opacity: .7; }
+      to   { opacity: 1;  }
+    }
+
+    /* ============================================================
+       LAYER STACK
+       z-index plan:
+         0  – body::before (mesh bg)
+         1  – #petals-layer (floating petals, always behind)
+         2  – .page-wrapper (konten halaman)
+        10  – #sparkle-layer (sparkle di atas konten)
+        20  – #flower-stage (animasi bunga, muncul saat klik)
+    ============================================================ */
+
+    /* ============================================================
+       FLOATING PETALS LAYER
+       Kelopak kecil yang melayang naik terus-menerus di background
+    ============================================================ */
+    #petals-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* Tiap kelopak dibuat lewat JavaScript dan pakai kelas ini */
+    .petal {
+      position: absolute;
+      bottom: -40px;                 /* mulai dari bawah layar       */
+      font-size: var(--size, 18px);
+      opacity: 0;
+      animation: petalFloat var(--dur, 8s) ease-in var(--delay, 0s) infinite;
+    }
+
+    @keyframes petalFloat {
+      0%   { transform: translateY(0)    rotate(0deg)   translateX(0);     opacity: 0; }
+      10%  { opacity: var(--max-op, .6); }
+      80%  { opacity: var(--max-op, .6); }
+      100% { transform: translateY(-110vh) rotate(360deg) translateX(var(--drift, 60px)); opacity: 0; }
+    }
+
+    /* ============================================================
+       SPARKLE LAYER
+       Bintang kecil yang muncul di sekitar tombol saat diklik
+    ============================================================ */
+    #sparkle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: var(--sp-size, 8px);
+      height: var(--sp-size, 8px);
+      border-radius: 50%;
+      background: var(--sp-color, #f8bbd9);
+      opacity: 0;
+      animation: sparklePop .9s ease-out forwards;
+    }
+
+    @keyframes sparklePop {
+      0%   { transform: scale(0) translate(0,0); opacity: 1; }
+      60%  { opacity: 1; }
+      100% { transform: scale(1.5) translate(var(--sx,0), var(--sy,0)); opacity: 0; }
+    }
+
+    /* ============================================================
+       PAGE WRAPPER – layout utama (flexbox kolom)
+    ============================================================ */
+    .page-wrapper {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    header {
+      width: 100%;
+      padding: 36px 24px 20px;
+      text-align: center;
+      animation: fadeDown .9s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-28px); }
+      to   { opacity: 1; transform: translateY(0);     }
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--pink-deep), var(--pink-mid));
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(214,58,110,.3);
+    }
+
+    .header-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.4rem, 7vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--pink-deep);
+      letter-spacing: -.5px;
+    }
+
+    /* Ikon hati di judul berdetak */
+    .header-title .beat {
+      display: inline-block;
+      animation: heartbeat 1.5s ease-in-out infinite;
+    }
+
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1);   }
+      15%     { transform: scale(1.3); }
+      30%     { transform: scale(1);   }
+      45%     { transform: scale(1.2); }
+    }
+
+    .header-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(.9rem, 2.5vw, 1.1rem);
+      color: var(--text-soft);
+      margin-top: 8px;
+      opacity: .85;
+    }
+
+    /* ============================================================
+       MAIN – kartu ucapan tengah
+    ============================================================ */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 20px 40px;
+      width: 100%;
+      animation: fadeUp .9s .3s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    .card {
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(20px) saturate(1.6);
+      border: 1.5px solid var(--pink-light);
+      border-radius: var(--radius-card);
+      padding: clamp(32px, 6vw, 56px) clamp(24px, 5vw, 48px);
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Ornamen bunga SVG kecil di atas kartu */
+    .card-ornament {
+      font-size: 2.8rem;
+      margin-bottom: 20px;
+      display: block;
+      animation: spin 14s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg);   }
+      to   { transform: rotate(360deg); }
+    }
+
+    .card-greeting {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.25rem, 4vw, 1.75rem);
+      font-weight: 600;
+      color: var(--pink-deep);
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+
+    .card-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+      color: var(--text-soft);
+      line-height: 1.8;
+      margin-bottom: 32px;
+    }
+
+    /* Pemisah dekoratif */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--pink-light), transparent);
+    }
+    .divider-icon { font-size: 1rem; }
+
+    /* ============================================================
+       TOMBOL UTAMA "Buatkan Kamu"
+    ============================================================ */
+    .btn-main {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 42px;
+
+      /* Gradient yang ganti warna saat hover */
+      background: linear-gradient(135deg, var(--pink-deep) 0%, var(--pink-mid) 100%);
+      background-size: 200% 200%;
+
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+
+      /* Cahaya bawah tombol */
+      box-shadow:
+        0 6px 24px rgba(214,58,110,.4),
+        inset 0 1px 0 rgba(255,255,255,.25);
+
+      transition: transform .22s ease, box-shadow .22s ease, background-position .4s ease;
+
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Kilauan di tombol */
+    .btn-main::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -60%;
+      width: 40%; height: 200%;
+      background: rgba(255,255,255,.25);
+      transform: skewX(-20deg);
+      transition: left .5s ease;
+      pointer-events: none;
+    }
+    .btn-main:hover::after { left: 130%; }
+
+    .btn-main:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 12px 36px rgba(214,58,110,.45), inset 0 1px 0 rgba(255,255,255,.25);
+    }
+
+    .btn-main:active {
+      transform: translateY(0) scale(.97);
+    }
+
+    .btn-icon {
+      font-size: 1.25rem;
+      transition: transform .3s ease;
+    }
+    .btn-main:hover .btn-icon {
+      transform: rotate(20deg) scale(1.2);
+    }
+
+    /* ============================================================
+       FLOWER STAGE
+       Layar penuh yang muncul saat tombol diklik
+    ============================================================ */
+    #flower-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .4s ease;
+    }
+
+    /* Ketika aktif – latar blur romantis */
+    #flower-stage.active {
+      pointer-events: all;
+      opacity: 1;
+      background: rgba(252,228,236,.6);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Kontainer semua bunga – berpusat di layar */
+    #flower-container {
+      position: relative;
+      width: 0; height: 0;   /* hanya jadi titik acuan posisi absolut */
+    }
+
+    /* ============================================================
+       ELEMEN BUNGA (satu bunga = .flower)
+       Dibangun sepenuhnya lewat JavaScript
+    ============================================================ */
+    .flower {
+      position: absolute;
+      transform: translate(-50%, -50%);   /* pusatkan di titik acuan   */
+      pointer-events: none;
+    }
+
+    /* Batang bunga */
+    .flower-stem {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 3px;
+      transform: translateX(-50%);
+      background: linear-gradient(to top, #66bb6a, #a5d6a7);
+      border-radius: 2px;
+      transform-origin: bottom center;
+      /* Tumbuh dari bawah */
+      animation: stemGrow var(--stem-dur, .5s) var(--stem-delay, 0s) cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes stemGrow {
+      from { height: 0; }
+      to   { height: var(--stem-h, 60px); }
+    }
+
+    /* Daun kecil di batang */
+    .flower-leaf {
+      position: absolute;
+      width: 18px; height: 10px;
+      border-radius: 50% 0 50% 0;
+      background: #81c784;
+      transform-origin: left center;
+      opacity: 0;
+      animation: leafPop .4s var(--leaf-delay, .4s) ease-out forwards;
+    }
+    .flower-leaf.right {
+      border-radius: 0 50% 0 50%;
+      transform-origin: right center;
+    }
+
+    @keyframes leafPop {
+      from { transform: scaleX(0); opacity: 0; }
+      to   { transform: scaleX(1); opacity: 1; }
+    }
+
+    /* Kepala bunga (kumpulan kelopak + pusat) */
+    .flower-head {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: var(--head-size, 80px);
+      height: var(--head-size, 80px);
+      /* Awalnya kuncup (scale 0) lalu mekar */
+      animation: bloomIn var(--bloom-dur, .7s) var(--bloom-delay, .45s)
+                 cubic-bezier(.22,1,.36,1) both;
+    }
+
+    @keyframes bloomIn {
+      from { transform: translateX(-50%) scale(0) rotate(-30deg); opacity: 0; }
+      to   { transform: translateX(-50%) scale(1) rotate(0deg);   opacity: 1; }
+    }
+
+    /* Satu kelopak */
+    .petal-b {                          /* petal-b = petal bunga (beda dari .petal floating) */
+      position: absolute;
+      width: 45%;
+      height: 55%;
+      top: 8%; left: 50%;
+      transform-origin: bottom center;
+      border-radius: 50% 50% 15% 15%;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,.08));
+    }
+
+    /* Pusat bunga */
+    .flower-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 28%; height: 28%;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15);
+    }
+
+    /* Efek kilap pada pusat */
+    .flower-center::after {
+      content: '';
+      position: absolute;
+      top: 20%; left: 22%;
+      width: 28%; height: 28%;
+      background: rgba(255,255,255,.55);
+      border-radius: 50%;
+    }
+
+    /* ============================================================
+       TOMBOL TUTUP di flower stage
+    ============================================================ */
+    #btn-close {
+      position: absolute;
+      bottom: clamp(30px, 6vh, 60px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 13px 36px;
+      background: rgba(255,255,255,.9);
+      color: var(--pink-deep);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      border: 2px solid var(--pink-light);
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(214,58,110,.2);
+      transition: transform .2s, background .2s, box-shadow .2s;
+      opacity: 0;
+      animation: fadeUp .5s 1.6s ease-out forwards;
+    }
+
+    #btn-close:hover {
+      transform: translateX(-50%) translateY(-3px);
+      background: var(--pink-pale);
+      box-shadow: 0 8px 28px rgba(214,58,110,.3);
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 24px 20px 36px;
+      animation: fadeUp .9s .6s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    .footer-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(.85rem, 2.5vw, 1rem);
+      color: var(--text-soft);
+      opacity: .7;
+    }
+
+    .footer-hearts {
+      margin-top: 8px;
+      font-size: 1rem;
+      letter-spacing: .2em;
+      animation: fadeIn 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: .4; }
+      to   { opacity: 1;  }
+    }
+
+    /* ============================================================
+       RESPONSIF – penyesuaian layar kecil
+    ============================================================ */
+    @media (max-width: 480px) {
+      .card {
+        border-radius: 20px;
+        margin: 0 4px;
+      }
+      .btn-main {
+        padding: 14px 30px;
+        font-size: .95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       LAYER 1: Kelopak melayang (background)
+  ============================================================ -->
+  <div id="petals-layer"></div>
+
+  <!-- ============================================================
+       LAYER 2: Sparkle (muncul saat klik tombol)
+  ============================================================ -->
+  <div id="sparkle-layer"></div>
+
+  <!-- ============================================================
+       LAYER 3: Halaman utama
+  ============================================================ -->
+  <div class="page-wrapper">
+
+    <!-- ── HEADER ── -->
+    <header>
+      <div class="header-badge">14 Februari 2026</div>
+      <h1 class="header-title">
+        Happy Valentine's Day <span class="beat">❤️</span>
+      </h1>
+      <p class="header-sub">— semoga hatimu selalu penuh cinta —</p>
+    </header>
+
+    <!-- ── MAIN CARD ── -->
+    <main>
+      <div class="card">
+
+        <!-- Ornamen berputar -->
+        <span class="card-ornament">🌸</span>
+
+        <p class="card-greeting">
+          Kamu adalah keindahan terbesar<br>dalam hidupku 💕
+        </p>
+
+        <div class="divider"><span class="divider-icon">🌷</span></div>
+
+        <p class="card-message">
+          Di hari yang istimewa ini, aku ingin kamu tahu<br>
+          betapa berarti dirimu bagiku.<br>
+          Setiap momen bersamamu terasa seperti<br>
+          musim bunga yang tak pernah berakhir.
+        </p>
+
+        <!-- Tombol utama -->
+        <button class="btn-main" id="btn-main" onclick="startBloom(event)">
+          <span class="btn-icon">🌺</span>
+          Buatkan Kamu
+        </button>
+
+      </div>
+    </main>
+
+    <!-- ── FOOTER ── -->
+    <footer>
+      <p class="footer-text">Dibuat dengan sepenuh hati, hanya untuk dirimu.</p>
+      <p class="footer-hearts">🌹 &nbsp; ❤️ &nbsp; 🌹</p>
+    </footer>
+
+  </div><!-- end .page-wrapper -->
+
+  <!-- ============================================================
+       LAYER 4: Flower Stage (muncul saat tombol diklik)
+  ============================================================ -->
+  <div id="flower-stage">
+    <div id="flower-container"></div>
+    <button id="btn-close" onclick="closeBloom()">Tutup ✕</button>
+  </div>
+
+
+  <script>
+    /* ============================================================
+       BAGIAN 1 – FLOATING PETALS (background terus-menerus)
+       Membuat kelopak kecil yang melayang naik sepanjang waktu
+    ============================================================ */
+
+    (function createFloatingPetals() {
+      const layer  = document.getElementById('petals-layer');
+      const emojis = ['🌸', '🌺', '🌷', '💮', '🏵️', '🌹'];
+      const count  = 18;   // jumlah kelopak
+
+      for (let i = 0; i < count; i++) {
+        const el    = document.createElement('span');
+        const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+        const size  = 12 + Math.random() * 20;             // 12–32px
+        const dur   = 7  + Math.random() * 10;             // 7–17 detik
+        const delay = Math.random() * 12;                  // jeda mulai
+        const drift = (Math.random() - .5) * 160;          // geser horizontal
+        const maxOp = (.18 + Math.random() * .35).toFixed(2); // 0.18–0.53
+
+        el.classList.add('petal');
+        el.textContent = emoji;
+        el.style.cssText = `
+          left: ${Math.random() * 100}%;
+          --size: ${size}px;
+          --dur: ${dur}s;
+          --delay: ${delay}s;
+          --drift: ${drift}px;
+          --max-op: ${maxOp};
+        `;
+        layer.appendChild(el);
+      }
+    })();
+
+
+    /* ============================================================
+       BAGIAN 2 – DATA BUNGA
+       Definisikan tampilan tiap bunga: warna, ukuran, posisi, dll.
+       Mudah ditambah atau diubah.
+    ============================================================ */
+
+    // palette: array warna kelopak per jenis bunga
+    const FLOWER_DATA = [
+      // [id,  kelopak,          pusat,    jumlahKelopak, ukuranKepala]
+      { petals: ['#f48fb1','#f06292'],  center: '#fff176', n: 6,  size: 90  },  // pink
+      { petals: ['#ef9a9a','#e53935'],  center: '#ffd54f', n: 5,  size: 80  },  // merah
+      { petals: ['#ffccbc','#ff7043'],  center: '#fff9c4', n: 8,  size: 75  },  // peach
+      { petals: ['#f8bbd9','#ec407a'],  center: '#ffe082', n: 7,  size: 85  },  // blush
+      { petals: ['#fce4ec','#e91e63'],  center: '#ffee58', n: 5,  size: 95  },  // pale rose
+      { petals: ['#ffcdd2','#d32f2f'],  center: '#fff59d', n: 6,  size: 70  },  // red light
+    ];
+
+    // Posisi setiap bunga relatif terhadap titik tengah layar (px)
+    // format: [offsetX, offsetY, indeks palette, ukuranBatang]
+    const POSITIONS = [
+      [   0,   0,  0, 80 ],   // pusat
+      [-160, -30,  1, 65 ],   // kiri-atas
+      [ 160, -30,  2, 65 ],   // kanan-atas
+      [-100,  80,  3, 55 ],   // kiri-bawah
+      [ 100,  80,  4, 55 ],   // kanan-bawah
+      [-270,  20,  5, 50 ],   // paling kiri
+      [ 270,  20,  0, 50 ],   // paling kanan
+      [  -50,-130,  2, 45 ],  // atas-kiri
+      [   50,-130,  3, 45 ],  // atas-kanan
+    ];
+
+
+    /* ============================================================
+       BAGIAN 3 – FUNGSI BUAT SATU BUNGA
+       Membangun elemen DOM untuk satu bunga beserta animasinya.
+       Parameter:
+         - data     : data dari FLOWER_DATA
+         - x, y     : offset dari titik tengah
+         - stemH    : tinggi batang (px)
+         - index    : urutan bunga (untuk delay animasi)
+    ============================================================ */
+
+    function createFlower(data, x, y, stemH, index) {
+      const flower = document.createElement('div');
+      flower.classList.add('flower');
+      flower.style.left = x + 'px';
+      flower.style.top  = y + 'px';
+
+      const baseDelay = index * 0.12;   // detik – bunga muncul berurutan
+
+      /* ── Batang ── */
+      const stem = document.createElement('div');
+      stem.classList.add('flower-stem');
+      const stemDur = (.4 + Math.random() * .2).toFixed(2);
+      stem.style.cssText = `
+        --stem-h: ${stemH}px;
+        --stem-dur: ${stemDur}s;
+        --stem-delay: ${baseDelay}s;
+        bottom: ${-stemH * .1}px;      /* sedikit tertanam di tanah */
+      `;
+      flower.appendChild(stem);
+
+      /* ── Daun kiri ── */
+      const leafL = document.createElement('div');
+      leafL.classList.add('flower-leaf');
+      leafL.style.cssText = `
+        left: -14px;
+        bottom: ${stemH * .35}px;
+        transform: rotate(-30deg) scaleX(0);
+        --leaf-delay: ${baseDelay + .25}s;
+      `;
+      stem.appendChild(leafL);
+
+      /* ── Daun kanan ── */
+      const leafR = document.createElement('div');
+      leafR.classList.add('flower-leaf', 'right');
+      leafR.style.cssText = `
+        right: -14px;
+        bottom: ${stemH * .55}px;
+        transform: rotate(30deg) scaleX(0);
+        --leaf-delay: ${baseDelay + .35}s;
+      `;
+      stem.appendChild(leafR);
+
+      /* ── Kepala bunga ── */
+      const head = document.createElement('div');
+      head.classList.add('flower-head');
+      head.style.cssText = `
+        --head-size: ${data.size}px;
+        --bloom-dur: .75s;
+        --bloom-delay: ${baseDelay + parseFloat(stemDur) + .05}s;
+        bottom: ${stemH}px;            /* kepala duduk di atas batang */
+        width: ${data.size}px;
+        height: ${data.size}px;
+      `;
+
+      /* Buat kelopak-kelopak */
+      const angleStep = 360 / data.n;
+      data.petals.forEach((color, ci) => {
+        // alternasi dua warna agar kelopak terlihat natural
+      });
+
+      for (let p = 0; p < data.n; p++) {
+        const petal = document.createElement('div');
+        petal.classList.add('petal-b');
+
+        const angle  = p * angleStep;                       // sudut rotasi
+        const colorI = p % data.petals.length;             // alternasi warna
+        const w = (35 + Math.random() * 15).toFixed(1);    // lebar 35–50%
+        const h = (45 + Math.random() * 15).toFixed(1);    // tinggi 45–60%
+
+        petal.style.cssText = `
+          background: ${data.petals[colorI]};
+          width: ${w}%;
+          height: ${h}%;
+          top: 5%;
+          left: ${50 - parseFloat(w)/2}%;
+          transform-origin: ${parseFloat(w)/2}% 100%;
+          transform: rotate(${angle}deg);
+          border-radius: 50% 50% ${10 + Math.random()*15}% ${10 + Math.random()*15}% / 60% 60% 40% 40%;
+        `;
+        head.appendChild(petal);
+      }
+
+      /* Pusat bunga */
+      const center = document.createElement('div');
+      center.classList.add('flower-center');
+      center.style.cssText = `
+        background: radial-gradient(circle at 35% 35%, ${lighten(data.center)}, ${data.center});
+        width: ${Math.round(data.size * .28)}px;
+        height: ${Math.round(data.size * .28)}px;
+      `;
+      head.appendChild(center);
+
+      flower.appendChild(head);
+      return flower;
+    }
+
+    /* Helper: buat warna lebih terang sedikit (untuk gradient) */
+    function lighten(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = Math.min(255, (n >> 16)       + 40);
+      const g = Math.min(255, (n >>  8 & 0xff) + 40);
+      const b = Math.min(255, (n       & 0xff) + 40);
+      return `rgb(${r},${g},${b})`;
+    }
+
+
+    /* ============================================================
+       BAGIAN 4 – FUNGSI SPARKLE
+       Bintang-bintang kecil yang meledak dari posisi tombol
+    ============================================================ */
+
+    function shootSparkles(originX, originY) {
+      const layer   = document.getElementById('sparkle-layer');
+      const colors  = ['#f48fb1','#fff176','#f06292','#ffd54f','#fce4ec','#ffffff'];
+      const count   = 24;
+
+      for (let i = 0; i < count; i++) {
+        const sp    = document.createElement('div');
+        const angle = (i / count) * 360;                      // sudut sebaran
+        const dist  = 60 + Math.random() * 120;              // jarak terbang
+        const rad   = angle * Math.PI / 180;
+        const sx    = (Math.cos(rad) * dist).toFixed(0) + 'px';
+        const sy    = (Math.sin(rad) * dist).toFixed(0) + 'px';
+        const size  = (4 + Math.random() * 8).toFixed(0) + 'px';
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const delay = (Math.random() * .3).toFixed(2) + 's';
+
+        sp.classList.add('sparkle');
+        sp.style.cssText = `
+          left: ${originX}px;
+          top:  ${originY}px;
+          --sx: ${sx}; --sy: ${sy};
+          --sp-size: ${size};
+          --sp-color: ${color};
+          animation-delay: ${delay};
+        `;
+        layer.appendChild(sp);
+
+        /* Hapus elemen setelah animasi selesai agar DOM bersih */
+        sp.addEventListener('animationend', () => sp.remove());
+      }
+    }
+
+
+    /* ============================================================
+       BAGIAN 5 – FUNGSI UTAMA: startBloom & closeBloom
+    ============================================================ */
+
+    /**
+     * startBloom(event)
+     * Dipanggil saat tombol "Buatkan Kamu" diklik.
+     * Langkah:
+     *  1. Tembak sparkle dari posisi tombol
+     *  2. Tampilkan flower-stage
+     *  3. Bangun dan letakkan bunga-bunga
+     */
+    function startBloom(event) {
+      /* -- Sparkle dari tengah tombol -- */
+      const btn  = event.currentTarget;
+      const rect = btn.getBoundingClientRect();
+      const cx   = rect.left + rect.width  / 2;
+      const cy   = rect.top  + rect.height / 2;
+      shootSparkles(cx, cy);
+
+      /* -- Aktifkan stage -- */
+      const stage = document.getElementById('flower-stage');
+      stage.classList.add('active');
+
+      /* -- Bersihkan bunga lama (jika ada) lalu buat baru -- */
+      const container = document.getElementById('flower-container');
+      container.innerHTML = '';
+
+      POSITIONS.forEach(([ox, oy, di, sh], idx) => {
+        // Pilih data bunga; indeks berputar jika melebihi panjang array
+        const data   = FLOWER_DATA[di % FLOWER_DATA.length];
+        const flower = createFlower(data, ox, oy, sh, idx);
+        container.appendChild(flower);
+      });
+    }
+
+    /**
+     * closeBloom()
+     * Dipanggil saat tombol "Tutup" diklik.
+     * Menyembunyikan flower-stage dan membersihkan elemen bunga.
+     */
+    function closeBloom() {
+      const stage = document.getElementById('flower-stage');
+
+      /* Fade-out lembut sebelum sembunyikan */
+      stage.style.transition = 'opacity .5s ease';
+      stage.style.opacity    = '0';
+
+      setTimeout(() => {
+        stage.classList.remove('active');
+        stage.style.opacity    = '';
+        stage.style.transition = '';
+        /* Bersihkan DOM agar tidak menumpuk */
+        document.getElementById('flower-container').innerHTML = '';
+      }, 500);
+    }
+
+  </script>
+</body>
+</html>
